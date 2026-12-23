@@ -4,6 +4,7 @@ import { AutoHideSettings, DEFAULT_SETTINGS, DEFAULT_FORCE_VIEW_MODE_SETTINGS } 
 import { cleanMarkdownFormatting, demoteHeadings, promoteHeadings } from './markdown-utils';
 import RibbonManager from './ribbon-manager';
 import ForceViewModeController from './force-view-mode';
+import { installPdfOutlineHook, uninstallPdfOutlineHook, runPdfOutlineSelfTest } from './pdf-outline';
 
 declare module 'obsidian' {
 	interface WorkspaceRibbon {
@@ -46,6 +47,18 @@ export default class AutoHidePlugin extends Plugin {
 		this.ribbonManager = new RibbonManager(this);
 
 		this.addSettingTab(new AutoHideSettingTab(this.app, this));
+
+		// 官方「导出为 PDF」共用一个 Hook：大纲开关追加 generateTaggedPDF + generateDocumentOutline，
+		// 页码开关追加 displayHeaderFooter + footerTemplate（并在无边距时补底部边距）
+		installPdfOutlineHook(() => ({
+			outline: this.settings.pdfOutlineEnabled,
+			pageNumbers: this.settings.pdfPageNumbersEnabled
+		}));
+		this.addCommand({
+			id: 'pdf-outline-self-test',
+			name: 'PDF export: run self-test (outline + page numbers, exports a temp note)',
+			callback: () => runPdfOutlineSelfTest(this.app)
+		});
 
 		this.addCommand({
 			id: 'clean-markdown-formatting',
@@ -97,6 +110,7 @@ export default class AutoHidePlugin extends Plugin {
 	}
 
 	onunload() {
+		uninstallPdfOutlineHook();
 		this.removePins();
 		if (this.observer) {
 			this.observer.disconnect();

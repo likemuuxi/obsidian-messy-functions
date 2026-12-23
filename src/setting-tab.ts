@@ -1,5 +1,6 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
 import type AutoHidePlugin from './main';
+import { runPdfOutlineSelfTest, PAGE_NUMBER_BOTTOM_MARGIN_INCH, SELF_TEST_RESULT_FILE } from './pdf-outline';
 
 export default class AutoHideSettingTab extends PluginSettingTab {
 	plugin: AutoHidePlugin;
@@ -128,6 +129,40 @@ export default class AutoHideSettingTab extends PluginSettingTab {
 				.onChange(async (value) => {
 					this.plugin.settings.homepageLink = value;
 					await this.plugin.saveSettings();
+				}));
+
+		new Setting(containerEl)
+			.setName('PDF export: heading bookmarks (outline)')
+			.setDesc('Hook the built-in "Export to PDF" and enable Electron\'s generateDocumentOutline + generateTaggedPDF, so headings (h1-h6) become PDF outline bookmarks. Tagged PDF is required by Chromium for outlines and makes the file slightly larger.')
+			.addToggle(toggle => toggle
+				.setValue(this.plugin.settings.pdfOutlineEnabled)
+				.onChange(async (value) => {
+					this.plugin.settings.pdfOutlineEnabled = value;
+					await this.plugin.saveSettings();
+				}));
+
+		new Setting(containerEl)
+			.setName('PDF export: page numbers')
+			.setDesc(`Show "current page / total pages" centered in the footer of the built-in "Export to PDF", using Electron\'s displayHeaderFooter + footerTemplate (same hook as the outline, official export dialog and rendering untouched). The footer is drawn inside the bottom margin, so when the margin is set to "None" or "Minimal" a bottom margin of ${PAGE_NUMBER_BOTTOM_MARGIN_INCH} inch is added automatically to keep the page numbers from being clipped.`)
+			.addToggle(toggle => toggle
+				.setValue(this.plugin.settings.pdfPageNumbersEnabled)
+				.onChange(async (value) => {
+					this.plugin.settings.pdfPageNumbersEnabled = value;
+					await this.plugin.saveSettings();
+				}));
+
+		new Setting(containerEl)
+			.setName('PDF export: self-test (outline + page numbers)')
+			.setDesc(`Export a temporary multi-page note through the official flow with 6 option combinations (none / outline only / tagged only / hook with default margins / none with no margins / hook with page numbers and no margins) and compare the PDFs. Result: ${SELF_TEST_RESULT_FILE}`)
+			.addButton(button => button
+				.setButtonText('Run')
+				.onClick(async () => {
+					button.setDisabled(true);
+					try {
+						await runPdfOutlineSelfTest(this.plugin.app);
+					} finally {
+						button.setDisabled(false);
+					}
 				}));
 
 		new Setting(containerEl).setName('Force View Mode').setHeading();

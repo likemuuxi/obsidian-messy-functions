@@ -50,6 +50,8 @@ export interface AutoHideSettings {
 	restoreVaultActionsHelp: boolean;
 	restoreVaultActionsSettings: boolean;
 	forceViewMode: ForceViewModeSettings;
+	pdfOutlineEnabled: boolean;
+	pdfPageNumbersEnabled: boolean;
 }
 
 export const DEFAULT_FORCE_VIEW_MODE_SETTINGS: ForceViewModeSettings = {
@@ -77,5 +79,7 @@ export const DEFAULT_SETTINGS: AutoHideSettings = {
 	restoreVaultSwitcher: true,
 	restoreVaultActionsHelp: true,
 	restoreVaultActionsSettings: true,
-	forceViewMode: DEFAULT_FORCE_VIEW_MODE_SETTINGS
+	forceViewMode: DEFAULT_FORCE_VIEW_MODE_SETTINGS,
+	pdfOutlineEnabled: true,
+	pdfPageNumbersEnabled: true
 };
